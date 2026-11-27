@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liquid Glass Hero</title>
+<style>
+  :root { color-scheme: dark; --ink: #fff5ee; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0b0806; color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; display: grid; place-items: center; min-height: 100vh; padding: 16px; }
+  .stage { position: relative; width: min(900px, 100%); aspect-ratio: 16 / 10; border-radius: 26px; overflow: hidden; border: 1px solid rgba(255,255,255,.08); }
+  .word { position: absolute; left: 7%; top: 12%; margin: 0; font: 900 clamp(64px, 17vw, 170px)/1 system-ui, -apple-system, "Helvetica Neue", sans-serif; letter-spacing: -.02em; user-select: none; }
+  .controls { position: absolute; left: 7%; bottom: 12%; display: flex; gap: 30px; align-items: center; }
+  .btn { border: 0; color: var(--ink); font: 600 clamp(15px, 2.2vw, 22px)/1 inherit; font-family: inherit; cursor: pointer; text-shadow: 0 1px 10px rgba(0,0,0,.5); display: inline-flex; align-items: center; justify-content: center; gap: 14px; }
+  .play { width: clamp(56px, 9vw, 84px); aspect-ratio: 1; border-radius: 50%; }
+  .pill { height: clamp(56px, 9vw, 84px); padding: 0 clamp(24px, 5vw, 46px); border-radius: 999px; min-width: clamp(160px, 28vw, 250px); }
+  .btn:focus-visible { outline: 2px solid #ffb38a; outline-offset: 6px; }
+  .tag { position: absolute; left: 14px; bottom: 14px; font: 11px ui-monospace, monospace; letter-spacing: .08em; padding: 6px 10px; border-radius: 999px; background: rgba(0,0,0,.45); pointer-events: none; }
+  svg { width: 22px; height: 22px; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <h1 class="word" data-glass="text">GLASS</h1>
+  <div class="controls">
+    <button class="btn play" data-glass="circle" aria-label="Play">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+    </button>
+    <button class="btn pill" data-glass="pill">Explore
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </button>
+  </div>
+  <span class="tag">LIVE · WEBGL2 · DRAG THE ORB</span>
+</div>
+<script type="module">
+  import { LiquidGlass } from '../lib/index.js';
+
+  const stage = document.getElementById('stage');
+  const glass = LiquidGlass.mount(stage, { preset: 'signature', backdrop: 'ember', followPointer: true });
+  window.glass = glass;
+
+  const W = () => stage.clientWidth;
+  const H = () => stage.clientHeight;
+  const size = () => Math.round(Math.min(W(), H()) * 0.26);
+  const orb = glass.addBlob({ x: W() * 0.8, y: H() * 0.3, width: size(), dome: true, breathe: true });
+
+  // Choreography: glide, dip into the pill and melt, stretch into a pill, pop back to an orb.
+  const GLIDE = { stiffness: 38, damping: 9 };
+  const beats = [
+    () => { orb.morph({ shape: 'circle', width: size() }); orb.moveTo(W() * 0.82, H() * 0.32, GLIDE); },
+    () => orb.moveTo(W() * 0.66, H() * 0.24, GLIDE),
+    () => orb.moveTo(W() * 0.7, H() * 0.74, GLIDE),
+    () => orb.morph({ shape: 'pill', width: size() * 1.9, height: size() * 0.62 }),
+    () => { orb.moveTo(W() * 0.78, H() * 0.55, GLIDE); orb.kick({ sx: 3, sy: -3 }); },
+    () => orb.morph({ shape: 'rect', width: size() * 1.3, height: size() * 1.3, radius: 28 }),
+    () => { orb.morph({ shape: 'circle', width: size() }); orb.kick({ sx: -4, sy: 4 }); },
+  ];
+  let beat = 0;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduced) {
+    setInterval(() => {
+      if (document.hidden) return;
+      beats[beat % beats.length]();
+      beat += 1;
+    }, 1700);
+  }
+</script>
+</body>
+</html>

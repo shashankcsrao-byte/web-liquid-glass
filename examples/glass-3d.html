@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liquid Glass 3D</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #05070d; color: #eef4ff; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; display: grid; place-items: center; min-height: 100vh; padding: 16px; }
+  .wrap { width: min(640px, 100%); display: grid; gap: 14px; }
+  .stage { position: relative; aspect-ratio: 1 / 0.92; border-radius: 22px; overflow: hidden; border: 1px solid rgba(255,255,255,.08); cursor: grab; }
+  .stage:active { cursor: grabbing; }
+  .tag { position: absolute; left: 12px; bottom: 12px; z-index: 1; font: 11px ui-monospace, monospace; letter-spacing: .06em; padding: 6px 10px; border-radius: 999px; background: rgba(0,0,0,.5); pointer-events: none; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; }
+  button { background: rgba(255,255,255,.06); color: inherit; border: 1px solid rgba(255,255,255,.12); border-radius: 999px; padding: 8px 14px; font: inherit; cursor: pointer; }
+  button[aria-pressed="true"] { background: #3d7bff; border-color: #3d7bff; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="stage" id="stage"><span class="tag">MOVE TO TILT · DRAG TO SPIN · CLICK TO WOBBLE</span></div>
+  <div class="row" id="shapes"></div>
+  <div class="row" id="modes"></div>
+  <div class="row" id="backdrops"></div>
+</div>
+<script type="module">
+  import { LiquidGlass3D, SHAPES_3D, MODES_3D } from '../lib/index.js';
+
+  const lens = LiquidGlass3D.mount(document.getElementById('stage'), { shape: 'disc', mode: 'calm', backdrop: 'neon' });
+  window.lens = lens; // exposed for console experiments
+  lens.ready.then(() => { document.body.dataset.readyMs = String(Math.round(performance.now())); });
+
+  function chips(rootId, names, initial, onPick) {
+    const root = document.getElementById(rootId);
+    const buttons = names.map((name) => {
+      const b = document.createElement('button');
+      b.textContent = name;
+      b.setAttribute('aria-pressed', String(name === initial));
+      b.addEventListener('click', () => {
+        onPick(name);
+        buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      });
+      root.append(b);
+      return b;
+    });
+  }
+  chips('shapes', SHAPES_3D, 'disc', (n) => lens.setShape(n));
+  chips('modes', Object.keys(MODES_3D), 'calm', (n) => lens.setMode(n));
+  chips('backdrops', ['neon', 'ember', 'aurora'], 'neon', (n) => lens.setBackdrop(n));
+</script>
+</body>
+</html>

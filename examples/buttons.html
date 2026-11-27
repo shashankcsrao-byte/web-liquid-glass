@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liquid Glass Buttons</title>
+<style>
+  :root { color-scheme: dark; --ink: #fff5ee; --muted: rgba(255,245,238,.62); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0b0806; color: var(--ink); font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .scene { position: relative; min-height: 100vh; padding: 32px 16px 120px; display: grid; place-items: center; overflow: hidden; }
+  .stack { display: grid; gap: 28px; justify-items: center; width: min(720px, 100%); }
+  h1 { margin: 0; font-size: clamp(36px, 7vw, 72px); letter-spacing: -.03em; line-height: 1; text-align: center; }
+  .row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; justify-content: center; }
+  /* Glass elements: transparent, readable text, no own background */
+  .glass-btn { border: 0; color: var(--ink); font: 600 16px/1 inherit; font-family: inherit; cursor: pointer;
+    padding: 18px 28px; border-radius: 999px; display: inline-flex; gap: 10px; align-items: center; text-shadow: 0 1px 8px rgba(0,0,0,.45); }
+  .glass-btn:focus-visible { outline: 2px solid #ffb38a; outline-offset: 6px; }
+  .round { width: 64px; height: 64px; padding: 0; justify-content: center; }
+  .search { width: min(460px, 100%); height: 56px; border-radius: 999px; padding: 0 22px; display: flex; align-items: center; gap: 12px; color: var(--muted); }
+  .card { width: min(460px, 100%); border-radius: 28px; padding: 22px 24px; }
+  .card h2 { margin: 0 0 6px; font-size: 18px; }
+  .card p { margin: 0; color: var(--muted); }
+  .hint { color: var(--muted); font-size: 13px; text-align: center; }
+  .panel { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 2; display: flex; gap: 6px; flex-wrap: wrap; justify-content: center;
+    width: calc(100% - 32px); max-width: 760px; padding: 8px; border-radius: 16px; background: rgba(20,14,10,.8); border: 1px solid rgba(255,255,255,.08); }
+  .panel button, .panel select { background: rgba(255,255,255,.06); color: var(--ink); border: 1px solid rgba(255,255,255,.1); border-radius: 999px; padding: 7px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+  .panel button[aria-pressed="true"] { background: #ff6a2b; border-color: #ff6a2b; color: #1a0b03; }
+  svg { width: 20px; height: 20px; }
+</style>
+</head>
+<body>
+<main class="scene" id="scene">
+  <div class="stack">
+    <h1>Glass that bends.</h1>
+    <div class="row">
+      <button class="glass-btn round" data-glass="circle" aria-label="Play">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+      </button>
+      <button class="glass-btn" data-glass="pill">Get started
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+      <button class="glass-btn round" data-glass="circle" data-glass-drag aria-label="Drag me">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg>
+      </button>
+    </div>
+    <label class="search" data-glass="pill">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      Search
+    </label>
+    <article class="card" data-glass="rect" data-glass-frost="16">
+      <h2>Frosted card</h2>
+      <p>Per-shape frost override. Drag the loose drops into the buttons: shapes melt together.</p>
+    </article>
+    <p class="hint">Hover, press, drag the ✛ button (snaps back), drag the free drops.</p>
+  </div>
+</main>
+
+<nav class="panel" aria-label="Glass controls">
+  <span id="presets"></span>
+  <select id="backdrop" aria-label="Backdrop">
+    <option value="ember">Ember</option>
+    <option value="neon">Neon</option>
+    <option value="aurora">Aurora</option>
+  </select>
+</nav>
+
+<script type="module">
+  import { LiquidGlass, PRESET_NAMES } from '../lib/index.js';
+
+  const scene = document.getElementById('scene');
+  const glass = LiquidGlass.mount(scene, { preset: 'signature', backdrop: 'ember', followPointer: true });
+  window.glass = glass;
+
+  const W = () => scene.clientWidth;
+  const H = () => scene.clientHeight;
+  const liquid = { attract: true, breathe: true, dome: true };
+  const big = glass.addBlob({ x: W() * 0.18, y: 150, width: 110, ...liquid });
+  const small = glass.addBlob({ x: W() * 0.82, y: 210, width: 80, ...liquid });
+  const bar = glass.addBlob({ x: W() * 0.75, y: H() - 220, width: 150, height: 70, shape: 'pill', attract: true, breathe: true });
+  const glassButtons = glass.handles().slice(0, 3); // play, get started, drag button
+
+  // Idle choreography: drops drift, meet and melt, morph; buttons get a jelly nudge.
+  const GLIDE = { stiffness: 30, damping: 8 };
+  const beats = [
+    () => { big.moveTo(W() * 0.3, 190, GLIDE); small.moveTo(W() * 0.7, 170, GLIDE); },
+    () => { big.moveTo(W() * 0.47, 120, GLIDE); small.moveTo(W() * 0.56, 120, GLIDE); },
+    () => { small.morph({ shape: 'pill', width: 170, height: 64 }); glassButtons[1]?.kick({ sx: 3, sy: -3 }); },
+    () => { bar.morph({ shape: 'circle', width: 110 }); bar.moveTo(W() * 0.3, H() - 240, GLIDE); },
+    () => { big.moveTo(W() * 0.18, 150, GLIDE); small.morph({ shape: 'circle', width: 80 }); small.moveTo(W() * 0.82, 210, GLIDE); glassButtons[0]?.kick({ sx: -3, sy: 3 }); },
+    () => { bar.morph({ shape: 'pill', width: 150, height: 70 }); bar.moveTo(W() * 0.75, H() - 220, GLIDE); glassButtons[2]?.kick({ sx: 3, sy: -3 }); },
+  ];
+  let beat = 0;
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    setInterval(() => { if (!document.hidden) beats[beat++ % beats.length](); }, 1600);
+  }
+
+  const presets = document.getElementById('presets');
+  const buttons = PRESET_NAMES.map((name) => {
+    const button = document.createElement('button');
+    button.textContent = name;
+    button.setAttribute('aria-pressed', String(name === 'signature'));
+    button.addEventListener('click', () => {
+      glass.setPreset(name);
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+    });
+    presets.append(button);
+    return button;
+  });
+  document.getElementById('backdrop').addEventListener('change', (e) => glass.setBackdrop(e.target.value));
+</script>
+</body>
+</html>
