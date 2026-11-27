@@ -36,7 +36,11 @@
   import { LiquidGlass } from '../lib/index.js';
 
   const stage = document.getElementById('stage');
-  const glass = LiquidGlass.mount(stage, { preset: 'signature', backdrop: 'ember', followPointer: true });
+  const glass = LiquidGlass.mount(stage, {
+    preset: new URLSearchParams(location.search).get('preset') ?? 'signature',
+    backdrop: new URLSearchParams(location.search).get('backdrop') ?? 'ember',
+    followPointer: true,
+  });
   window.glass = glass;
 
   const W = () => stage.clientWidth;

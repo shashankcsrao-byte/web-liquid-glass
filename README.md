@@ -10,6 +10,16 @@ A Claude Code skill for building real refractive liquid glass UI on the web: gla
 - **Seven presets:** `signature`, `clear`, `frosted`, `frostCard`, `prism`, `droplet`, `neon`.
 - **3D glass:** disc, pill, sphere, drop and lens. It refracts in every direction, splits colour, and reflects off its own inner walls. Shapes morph into each other.
 
+![Liquid glass hero: glass text, ball-lens orb and glass buttons](media/01-hero-signature.png)
+
+| Droplet | Prism | Frosted |
+|---|---|---|
+| ![](media/02-hero-droplet.png) | ![](media/03-hero-prism.png) | ![](media/04-hero-frosted.png) |
+
+| Neon | 3D rainbow sphere | 3D liquid disc |
+|---|---|---|
+| ![](media/05-hero-neon.png) | ![](media/06-3d-rainbow-sphere.png) | ![](media/07-3d-liquid-disc.png) |
+
 ## Install as a Claude Code skill
 
 ```bash

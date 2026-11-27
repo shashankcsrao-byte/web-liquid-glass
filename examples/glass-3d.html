@@ -26,8 +26,12 @@
 </div>
 <script type="module">
   import { LiquidGlass3D, SHAPES_3D, MODES_3D } from '../lib/index.js';
+  const query = new URLSearchParams(location.search);
 
-  const lens = LiquidGlass3D.mount(document.getElementById('stage'), { shape: 'disc', mode: 'calm', backdrop: 'neon' });
+  const lens = LiquidGlass3D.mount(document.getElementById('stage'), {
+    shape: query.get('shape') ?? 'disc', mode: query.get('mode') ?? 'calm', backdrop: query.get('backdrop') ?? 'neon',
+    fadeIn: query.get('fade') !== '0', // fade=0 for headless captures
+  });
   window.lens = lens; // exposed for console experiments
   lens.ready.then(() => { document.body.dataset.readyMs = String(Math.round(performance.now())); });
 
@@ -45,9 +49,9 @@
       return b;
     });
   }
-  chips('shapes', SHAPES_3D, 'disc', (n) => lens.setShape(n));
-  chips('modes', Object.keys(MODES_3D), 'calm', (n) => lens.setMode(n));
-  chips('backdrops', ['neon', 'ember', 'aurora'], 'neon', (n) => lens.setBackdrop(n));
+  chips('shapes', SHAPES_3D, query.get('shape') ?? 'disc', (n) => lens.setShape(n));
+  chips('modes', Object.keys(MODES_3D), query.get('mode') ?? 'calm', (n) => lens.setMode(n));
+  chips('backdrops', ['neon', 'ember', 'aurora'], query.get('backdrop') ?? 'neon', (n) => lens.setBackdrop(n));
 </script>
 </body>
 </html>
